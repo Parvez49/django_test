@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Users — Django Learning{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">
+    All Users
+    <span class="ml-2 inline-flex rounded-full bg-slate-900 px-2.5 py-1 text-sm font-semibold text-white">{{ page_obj.paginator.count }}</span>
+  </h2>
+  <div class="flex flex-wrap items-center gap-2">
+    <form method="get" class="flex items-center gap-2">
+      <label for="per-page" class="text-sm font-semibold text-slate-600">Show</label>
+      <select
+        id="per-page"
+        name="per_page"
+        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700"
+        onchange="this.form.submit()"
+      >
+        {% for option in per_page_options %}
+          <option value="{{ option }}" {% if option == per_page %}selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+      </select>
+      {% for key, value in request.GET.items %}
+        {% if key != 'page' and key != 'per_page' %}
+          <input type="hidden" name="{{ key }}" value="{{ value }}" />
+        {% endif %}
+      {% endfor %}
+    </form>
+    <a
+      href="{% url 'accounts:user_create' %}"
+      class="inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600"
+    >
+      Add User
+    </a>
+  </div>
+</div>
+
+{% if users %}
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+    {% for user in users %}
+    <div>
+      <div class="flex h-full flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-start gap-3 p-5">
+          {% if user.avatar %}
+            <img
+              src="{{ user.avatar.url }}"
+              alt="{{ user.name }}"
+              class="avatar-sm shrink-0 rounded-full"
+            />
+          {% else %}
+            <div
+              class="avatar-sm flex shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white"
+            >
+              {{ user.name|first|upper }}
+            </div>
+          {% endif %}
+
+          <div class="min-w-0 grow">
+            <h5 class="mb-1 truncate text-base font-bold text-slate-900">{{ user.name }}</h5>
+            <p class="mb-1 truncate text-sm text-slate-500">
+              {{ user.email }}
+            </p>
+            {% if user.phone %}
+              <p class="mb-1 text-sm text-slate-500">
+                {{ user.phone }}
+              </p>
+            {% endif %}
+            {% if not user.is_active %}
+              <span class="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Inactive</span>
+            {% else %}
+              <span class="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">Active</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="mt-auto flex gap-2 border-t border-slate-200 px-5 py-4">
+          <a href="{% url 'accounts:user_detail' user.pk %}" class="rounded-lg border border-brand-300 px-3 py-1.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">
+            View
+          </a>
+          <a href="{% url 'accounts:user_update' user.pk %}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+            Edit
+          </a>
+          <a href="{% url 'accounts:user_delete' user.pk %}" class="ml-auto rounded-lg border border-rose-300 px-3 py-1.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50">
+            Delete
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+    <p class="text-lg font-semibold text-slate-700">No users found.</p>
+    <a
+      href="{% url 'accounts:user_create' %}"
+      class="mt-4 inline-flex items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600"
+    >
+      Create First User
+    </a>
+  </div>
+{% endif %}
+
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-8 flex items-center justify-center gap-2 text-sm" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page=1{% if base_query %}&{{ base_query }}{% endif %}" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100">
+        First
+      </a>
+    {% else %}
+      <span class="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-400">First</span>
+    {% endif %}
+
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if base_query %}&{{ base_query }}{% endif %}" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100">
+        Previous
+      </a>
+    {% else %}
+      <span class="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-400">Previous</span>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if num == page_obj.number %}
+        <span class="rounded-lg bg-brand-500 px-3 py-1.5 font-semibold text-white">{{ num }}</span>
+      {% elif num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+        <a href="?page={{ num }}{% if base_query %}&{{ base_query }}{% endif %}" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if base_query %}&{{ base_query }}{% endif %}" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100">
+        Next
+      </a>
+    {% else %}
+      <span class="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-400">Next</span>
+    {% endif %}
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.paginator.num_pages }}{% if base_query %}&{{ base_query }}{% endif %}" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 transition hover:bg-slate-100">
+        Last
+      </a>
+    {% else %}
+      <span class="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-400">Last</span>
+    {% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

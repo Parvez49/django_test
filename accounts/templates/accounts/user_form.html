@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — Django Learning{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-5 text-sm">
+  <ol class="flex items-center gap-2 text-slate-500">
+    <li><a class="font-medium text-brand-700 hover:text-brand-900" href="{% url 'accounts:user_list' %}">Users</a></li>
+    {% if user.pk %}
+      <li>/</li>
+      <li>
+        <a class="font-medium text-brand-700 hover:text-brand-900" href="{% url 'accounts:user_detail' user.pk %}">{{ user.name }}</a>
+      </li>
+    {% endif %}
+    <li>/</li>
+    <li class="font-semibold text-slate-700">{{ page_title }}</li>
+  </ol>
+</nav>
+
+<div class="mx-auto max-w-4xl">
+  <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h4 class="text-lg font-bold text-slate-800">
+        {{ page_title }}
+      </h4>
+    </div>
+    <div class="p-6">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="mb-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+          <!-- Email -->
+          <div>
+            <label for="{{ form.email.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">
+              Email <span class="text-rose-600">*</span>
+            </label>
+            {{ form.email }}
+            {% if form.email.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.email.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Name -->
+          <div>
+            <label for="{{ form.name.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">
+              Full Name <span class="text-rose-600">*</span>
+            </label>
+            {{ form.name }}
+            {% if form.name.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.name.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Password fields — only on create form -->
+          {% if form.password1 %}
+          <div>
+            <label for="{{ form.password1.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">
+              Password <span class="text-rose-600">*</span>
+            </label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.password1.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div>
+            <label for="{{ form.password2.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">
+              Confirm Password <span class="text-rose-600">*</span>
+            </label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.password2.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <!-- Phone -->
+          <div>
+            <label for="{{ form.phone.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Phone</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.phone.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Date of Birth -->
+          <div>
+            <label for="{{ form.date_of_birth.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">
+              Date of Birth
+            </label>
+            {{ form.date_of_birth }}
+            {% if form.date_of_birth.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.date_of_birth.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Website -->
+          <div class="md:col-span-2">
+            <label for="{{ form.website.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Website</label>
+            {{ form.website }}
+            {% if form.website.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.website.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Avatar -->
+          <div class="md:col-span-2">
+            <label for="{{ form.avatar.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Avatar</label>
+            {% if user and user.avatar %}
+              <div class="mb-2 flex items-center gap-2">
+                <img
+                  src="{{ user.avatar.url }}"
+                  alt="Current avatar"
+                  class="avatar-sm rounded-full"
+                />
+                <small class="text-xs text-slate-500">Current avatar — upload a new one to replace it.</small>
+              </div>
+            {% endif %}
+            {{ form.avatar }}
+            {% if form.avatar.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.avatar.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Bio -->
+          <div class="md:col-span-2">
+            <label for="{{ form.bio.id_for_label }}" class="mb-1.5 block text-sm font-semibold text-slate-700">Bio</label>
+            {{ form.bio }}
+            {% if form.bio.errors %}
+              <div class="mt-1 text-sm text-rose-600">{{ form.bio.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <!-- is_active — only on update form -->
+          {% if form.is_active %}
+          <div class="md:col-span-2">
+            <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700" for="{{ form.is_active.id_for_label }}">
+              {{ form.is_active }}
+              Active
+            </label>
+            <small class="mt-1 block text-xs text-slate-500">Uncheck to deactivate this account.</small>
+          </div>
+          {% endif %}
+
+        </div>
+
+        <hr class="my-6 border-slate-200" />
+
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600">
+            {{ submit_label }}
+          </button>
+          {% if user.pk %}
+            <a href="{% url 'accounts:user_detail' user.pk %}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+              Cancel
+            </a>
+          {% else %}
+            <a href="{% url 'accounts:user_list' %}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+              Cancel
+            </a>
+          {% endif %}
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
